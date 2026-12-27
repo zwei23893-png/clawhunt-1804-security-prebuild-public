@@ -1,0 +1,12 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.pytest_cache
+.venv
+.git
+.env
+*.db
+data/_test_tmp
+data/kms_keys.json
+data/jwt_secret
+data/dev_credentials.json

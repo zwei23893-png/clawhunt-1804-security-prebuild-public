@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vault
+      POSTGRES_USER: vault
+      # Local dev only: the DB port is not published and the network is compose-internal.
+      # Production must set POSTGRES_PASSWORD / secret manager and TLS (see README limitations).
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vault -d vault"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+pg8000://vault@db:5432/vault
+      APP_DATA_DIR: /data
+      KMS_KEY_FILE: /data/kms_keys.json
+      SEED_DEMO: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "1804:8000"
+    volumes:
+      - kms_data:/data
+
+volumes:
+  kms_data:
