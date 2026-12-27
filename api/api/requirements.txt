@@ -1,0 +1,7 @@
+fastapi==0.168.5
+uvicorn==0.58.0
+pydantic==2.14.4
+SQLAlchemy==2.1.10
+pg8000==1.31.8
+cryptography==51.0.1
+PyJWT==2.15.1

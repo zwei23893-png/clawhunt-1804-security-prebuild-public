@@ -1,0 +1,126 @@
+=== 2026-12-27 10:38:46 +08:00 clean-slate verification (post-Claude review fixes) ===
+--- docker compose down -v ---
+ Container clawhunt-1804-security-prebuild-api-1 Stopping 
+ Container clawhunt-1804-security-prebuild-api-1 Stopped 
+ Container clawhunt-1804-security-prebuild-api-1 Removing 
+ Container clawhunt-1804-security-prebuild-api-1 Removed 
+ Container clawhunt-1804-security-prebuild-db-1 Stopping 
+ Container clawhunt-1804-security-prebuild-db-1 Stopped 
+ Container clawhunt-1804-security-prebuild-db-1 Removing 
+ Container clawhunt-1804-security-prebuild-db-1 Removed 
+ Volume clawhunt-1804-security-prebuild_kms_data Removing 
+ Network clawhunt-1804-security-prebuild_default Removing 
+ Volume clawhunt-1804-security-prebuild_kms_data Removed 
+ Network clawhunt-1804-security-prebuild_default Removed 
+--- docker compose up -d --build ---
+ Container clawhunt-1804-security-prebuild-api-1 Creating 
+ Container clawhunt-1804-security-prebuild-api-1 Created 
+ Container clawhunt-1804-security-prebuild-db-1 Starting 
+ Container clawhunt-1804-security-prebuild-db-1 Started 
+ Container clawhunt-1804-security-prebuild-db-1 Waiting 
+ Container clawhunt-1804-security-prebuild-db-1 Healthy 
+ Container clawhunt-1804-security-prebuild-api-1 Starting 
+ Container clawhunt-1804-security-prebuild-api-1 Started 
+up_exit=0
+health_ready=True after_loops=3
+--- docker compose ps ---
+NAME                                    IMAGE                                 COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+clawhunt-1804-security-prebuild-api-1   clawhunt-1804-security-prebuild-api   "uvicorn app.main:ap…"   api       5 seconds ago   Up 1 second              0.0.0.0:1804->8000/tcp, [::]:1804->8000/tcp
+clawhunt-1804-security-prebuild-db-1    postgres:16-alpine                    "docker-entrypoint.s…"   db        5 seconds ago   Up 5 seconds (healthy)   5432/tcp
+--- curl health ---
+{"status":"ok","service":"clawhunt-1804-security-prebuild"}
+HTTP 200
+--- generated runtime files in /data (no credentials printed) ---
+dev_credentials.json
+kms_keys.json
+--- smoke demo (inside container) ---
+PASS health 200
+PASS login admin role= admin
+PASS login rec_cd city= 成都市
+PASS tokenize masked= 138****5678 key_id= k1
+PASS detokenize requires second-person approval
+PASS second-person approval granted id= 1
+PASS detokenize with permission+reason+approval
+PASS detokenize rejected without reason: reason_required
+PASS admin candidate list count= 3
+PASS audit chain verify ok entries= 10
+PASS rotate active_key_id= k2
+PASS old token decrypts after key rotation
+RESULT: PASS (smoke demo)
+smoke_exit=0
+--- standalone audit verify CLI ---
+{"ok": true, "entries": 15, "first_invalid_id": null, "reason": null}
+verify_audit_exit=0
+--- run_all (PostgreSQL 16) ---
+samples: 328
+phone      recall=1.0000 (94/94)
+id_card    recall=1.0000 (55/55)
+bank_card  recall=1.0000 (56/56)
+name       recall=1.0000 (115/115)
+address    recall=1.0000 (72/72)
+false_discovery_rate: 0.0 false_positive_sample_rate: 0.0 (0/56 negative samples) unlabeled_detections: 0
+RESULT: PASS
+test_direct_db_query_has_no_plaintext (test_01_vault.VaultTests.test_direct_db_query_has_no_plaintext) ... ok
+test_error_bodies_are_top_level_code_message (test_01_vault.VaultTests.test_error_bodies_are_top_level_code_message) ... ok
+test_key_rotation_keeps_old_tokens_decryptable (test_01_vault.VaultTests.test_key_rotation_keeps_old_tokens_decryptable) ... ok
+test_tokenize_detokenize_and_masking (test_01_vault.VaultTests.test_tokenize_detokenize_and_masking) ... ok
+test_anomaly_alert_for_burst_views (test_02_auth_audit.AuthAuditTests.test_anomaly_alert_for_burst_views) ... ok
+test_audit_chain_detects_tampered_line (test_02_auth_audit.AuthAuditTests.test_audit_chain_detects_tampered_line) ... ok
+test_audit_middle_deletion_and_prev_id_tamper_locid (test_02_auth_audit.AuthAuditTests.test_audit_middle_deletion_and_prev_id_tamper_locid) ... ok
+test_audit_never_stores_free_text_reason_plaintext (test_02_auth_audit.AuthAuditTests.test_audit_never_stores_free_text_reason_plaintext) ... ok
+test_audit_normal_sequence_gap_and_gap_middle_delete (test_02_auth_audit.AuthAuditTests.test_audit_normal_sequence_gap_and_gap_middle_delete)
+Sequence gaps (rolled-back inserts) must not false-positive; deleting the row after a gap must locate it. ... ok
+test_audit_tail_deletion_detected_via_head_anchor (test_02_auth_audit.AuthAuditTests.test_audit_tail_deletion_detected_via_head_anchor) ... ok
+test_detokenize_without_permission_or_reason_is_audited (test_02_auth_audit.AuthAuditTests.test_detokenize_without_permission_or_reason_is_audited) ... ok
+test_login_errors_and_missing_bearer (test_02_auth_audit.AuthAuditTests.test_login_errors_and_missing_bearer) ... ok
+test_only_admin_or_auditor_can_read_audit (test_02_auth_audit.AuthAuditTests.test_only_admin_or_auditor_can_read_audit) ... ok
+test_admin_has_global_scope (test_03_rbac.RbacScopeTests.test_admin_has_global_scope) ... ok
+test_auditor_has_no_data_access (test_03_rbac.RbacScopeTests.test_auditor_has_no_data_access) ... ok
+test_operations_city_scope (test_03_rbac.RbacScopeTests.test_operations_city_scope) ... ok
+test_recruiter_city_and_station_scope (test_03_rbac.RbacScopeTests.test_recruiter_city_and_station_scope) ... ok
+test_response_bodies_do_not_leak_plaintext (test_03_rbac.RbacScopeTests.test_response_bodies_do_not_leak_plaintext) ... ok
+test_station_manager_scope (test_03_rbac.RbacScopeTests.test_station_manager_scope) ... ok
+test_edge_case_formats (test_04_masking.MaskingTests.test_edge_case_formats) ... ok
+test_labeled_sample_set_meets_targets (test_04_masking.MaskingTests.test_labeled_sample_set_meets_targets) ... ok
+test_mask_restore_roundtrip_and_placeholders (test_04_masking.MaskingTests.test_mask_restore_roundtrip_and_placeholders) ... ok
+
+masking samples=328 recalls={'phone': 1.0, 'id_card': 1.0, 'bank_card': 1.0, 'address': 1.0, 'name': 1.0} fdr=0.0 fp_sample_rate=0.0 (0/56)
+test_consent_cannot_overwrite_withdrawn_or_deleted_candidate (test_05_retention.RetentionConsentRightsTests.test_consent_cannot_overwrite_withdrawn_or_deleted_candidate) ... ok
+test_consent_withdrawal_deletes_immediately (test_05_retention.RetentionConsentRightsTests.test_consent_withdrawal_deletes_immediately) ... ok
+test_correction_and_masked_copy_flow (test_05_retention.RetentionConsentRightsTests.test_correction_and_masked_copy_flow) ... ok
+test_hired_to_rejected_resets_retention_window (test_05_retention.RetentionConsentRightsTests.test_hired_to_rejected_resets_retention_window) ... ok
+test_minor_deleted_within_24h_and_recent_minor_kept (test_05_retention.RetentionConsentRightsTests.test_minor_deleted_within_24h_and_recent_minor_kept) ... ok
+test_orphan_and_stale_tokens_are_cleaned (test_05_retention.RetentionConsentRightsTests.test_orphan_and_stale_tokens_are_cleaned) ... ok
+test_recruiter_requires_station_and_station_manager_can_tokenize_minimal_body (test_05_retention.RetentionConsentRightsTests.test_recruiter_requires_station_and_station_manager_can_tokenize_minimal_body) ... ok
+test_retention_cleanup_after_time_fast_forward (test_05_retention.RetentionConsentRightsTests.test_retention_cleanup_after_time_fast_forward) ... ok
+test_rights_detail_is_encrypted_at_rest (test_05_retention.RetentionConsentRightsTests.test_rights_detail_is_encrypted_at_rest) ... ok
+test_rights_request_scope_survives_candidate_deletion (test_05_retention.RetentionConsentRightsTests.test_rights_request_scope_survives_candidate_deletion) ... ok
+test_rights_requests_and_deadline_tracking (test_05_retention.RetentionConsentRightsTests.test_rights_requests_and_deadline_tracking) ... ok
+test_alg_none_and_tampered_jwt_rejected (test_06_security.SecuritySelfTest.test_alg_none_and_tampered_jwt_rejected) ... ok
+test_missing_auth_detokenize_is_audited (test_06_security.SecuritySelfTest.test_missing_auth_detokenize_is_audited) ... ok
+test_no_plaintext_in_tables_after_operations (test_06_security.SecuritySelfTest.test_no_plaintext_in_tables_after_operations) ... ok
+test_openapi_contract_paths_present (test_06_security.SecuritySelfTest.test_openapi_contract_paths_present) ... ok
+test_sql_injection_payloads_do_not_crash_or_bypass (test_06_security.SecuritySelfTest.test_sql_injection_payloads_do_not_crash_or_bypass) ... ok
+test_approval_mismatch_expiry_and_rejection (test_07_approvals.ApprovalFlowTests.test_approval_mismatch_expiry_and_rejection) ... ok
+test_approval_single_use_under_concurrency (test_07_approvals.ApprovalFlowTests.test_approval_single_use_under_concurrency) ... ok
+test_copy_requires_approval_and_scope_filters (test_07_approvals.ApprovalFlowTests.test_copy_requires_approval_and_scope_filters) ... ok
+test_detokenize_requires_second_person_approval (test_07_approvals.ApprovalFlowTests.test_detokenize_requires_second_person_approval) ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 8.760s
+
+OK
+sys:1: ResourceWarning: unclosed <socket.socket fd=8, family=2, type=1, proto=6, laddr=('172.19.0.3', 56368), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=19, family=2, type=1, proto=6, laddr=('172.19.0.3', 50744), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=20, family=2, type=1, proto=6, laddr=('172.19.0.3', 50726), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=21, family=2, type=1, proto=6, laddr=('172.19.0.3', 50724), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.19.0.3', 56366), raddr=('172.19.0.2', 5432)>
+=== masking evaluation ===
+
+=== unit tests ===
+
+RESULT: PASS (masking evaluation targets + all unit tests green)
+run_all_exit=0
+--- dep scan ---
+packages=24 vulnerabilities=0 failures=0
+dep_scan_exit=0
