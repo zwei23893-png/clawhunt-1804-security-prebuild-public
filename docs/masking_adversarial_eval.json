@@ -1,0 +1,39 @@
+{
+  "samples": 172,
+  "totals": {
+    "phone": 57,
+    "id_card": 10,
+    "bank_card": 10,
+    "address": 45,
+    "name": 39
+  },
+  "hits": {
+    "phone": 57,
+    "id_card": 10,
+    "bank_card": 10,
+    "address": 45,
+    "name": 39
+  },
+  "recall": {
+    "phone": 1.0,
+    "id_card": 1.0,
+    "bank_card": 1.0,
+    "address": 1.0,
+    "name": 1.0
+  },
+  "total_detections": 161,
+  "false_positives": 0,
+  "false_discovery_rate": 0.0,
+  "negative_samples": 58,
+  "negative_samples_with_detections": 0,
+  "false_positive_sample_rate": 0.0,
+  "false_positive_examples": [],
+  "targets": {
+    "phone": 1.0,
+    "id_card": 1.0,
+    "name": 0.95,
+    "address": 0.95
+  },
+  "passed": true,
+  "mismatch_sample_ids": []
+}

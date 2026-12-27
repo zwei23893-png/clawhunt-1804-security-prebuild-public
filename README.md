@@ -11,9 +11,9 @@
   - **Viewing full information and exporting require second-person approval** (`POST /api/v1/approvals` → another admin/operations user decides via `POST /api/v1/approvals/{id}/decision`; single-use, 15-minute TTL, requester cannot self-approve, target/requester/scope checked; consumption uses a row lock so concurrent replays are rejected; every denial audited). `detokenize` and `copy` both accept `approval_id`.
   - Raw conversation rows (`raw_messages`), rights-request details and approval reasons are stored **encrypted at rest** (AES-256-GCM), never as clear text.
 - **PII masking SDK** (`api/app/masking.py`)
-  - Detects Chinese names (context aware; includes `我叫/姓名/联系人/回访/联系/通知/安排/叫…` cues), foreign names, phone numbers (plain / space / hyphen / `+86` / `86` / loose grouping e.g. `138 0000 0000`, `+86-139-00000000`, landline), 18-digit ID numbers (validated region+birth-date so an 18-digit plain bank card is classified as a bank card), bank cards (plain 16–19 digits or grouped 16/19 digits) and detailed Chinese addresses (mixed formats, spaces, communities, buildings/rooms); replaces with `[type_sequence]` placeholders; `restore_text` reverses in a controlled environment.
-  - Labeled synthetic set: `data/masking_samples_200.json` (**328 samples / 392 labeled entities**, including spaced/hyphenated numbers, mixed-format addresses, foreign names and 56 hard negatives); `tools/eval_masking.py` → `docs/MASKING_EVAL.md` / `docs/masking_eval.json`.
-  - Measured **on this self-authored synthetic set** (not a production-accuracy guarantee): **phone 100% (94/94), ID 100% (55/55), bank card 100% (56/56), name 100% (115/115), address 100% (72/72); false discovery rate (unlabeled detections / all detections) 0.0000 (0/392); negative samples with any detection 0/56 (false-positive sample rate 0.0000)**. Final delivery expands this set with real-style adversarial samples and re-measures; heuristic masking of arbitrary free text is never claimed as perfect — extreme phone splits (e.g., splitting right after the first two digits) can still be missed, so do not rely on it as the sole control for guaranteed removal from untrusted text.
+  - Detects cue-based Chinese and Latin-script names, mainland mobile and landline numbers, plausible 18-character IDs, bank cards and detailed Chinese addresses. Replacements use `[type_sequence]` placeholders. Keep the mapping private for controlled restoration.
+  - Mobile numbers can include `+86` or `86`, splits after any digit, spaces, hyphens, en/em dashes, dots, parentheses, full-width digits and punctuation, and U+00AD/U+200B/U+200C/U+200D/U+FEFF between digits. Landlines can include a split subscriber number such as `028-8888-1234`. The matcher retains original character offsets and spelling. Addresses can have spaced administrative prefixes, streets, buildings, units and rooms. Name cues support initials, accents, apostrophes, hyphens, capitals and particles such as `van der`.
+  - See [offline masking checks](#offline-masking-checks) for measured results and limitations.
 - **RBAC + city/station scoping** (`api/app/auth.py`)
   - Roles: `recruiter`, `station_manager`, `operations`, `admin`, `auditor`; PBKDF2-HMAC-SHA256 password hashing (120k rounds, per-user salt); HS256 JWT with expiry (secret auto-generated and stored outside the repo in the data volume unless `JWT_SECRET` is set); `alg=none`/tampered/expired tokens rejected.
   - Recruiter requires an explicit station in their scope (candidates/tokens without a station are not visible to recruiters); station managers can tokenize with the minimal `{type, value}` body (their single station is inferred).
@@ -72,7 +72,7 @@ Local dev notes:
 docker compose exec -T api python tests/run_all.py
 ```
 
-Runs (1) masking evaluation against the 328-sample labeled set, then (2) all 42 unit/contract/security/approval tests. Expected tail: `RESULT: PASS (masking evaluation targets + all unit tests green)`, exit code 0.
+Runs the original and adversarial masking evaluations in sequence, stopping on failure, then discovers the unit/contract/security/approval tests. Latest clean Docker/PostgreSQL 16 run (2026-12-27): 56 tests OK, both masking evaluations PASS, exit code 0 (`docs/VERIFICATION_OUTPUT.txt`). Expected tail: `RESULT: PASS (masking evaluation targets + all unit tests green)`, exit code 0.
 
 Local (no Docker) alternative requires the pinned packages from `api/requirements.lock.txt`:
 
@@ -93,6 +93,38 @@ res = mask_text("我叫张三，电话 138-0000-1234，住在成都市高新区�
 # }
 restore_text(res["masked"], res["mapping"])
 ```
+
+### Offline masking checks
+
+Run these commands at the project root with Python's standard library. They need no API service or database.
+
+```powershell
+python -B tools/make_adversarial_samples.py
+python -B tools/eval_masking.py
+python -B tools/eval_adversarial.py
+python -B -m unittest discover -s tests -p "test_04_masking.py" -v
+python -B -m unittest discover -s tests -p "test_08_masking_adversarial.py" -v
+```
+
+Both sets are self-authored synthetic fixtures. These measurements describe only these examples and provide no production accuracy guarantee. Each type column shows hits / labels (100% recall in both runs). FDR is unlabeled detections / all detections. Negative triggers count negative samples with any detection.
+
+| Set | Samples | Phone | ID | Bank card | Name | Address | FDR | Negative triggers |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Original](data/masking_samples_200.json) | 328 | 94/94 | 55/55 | 56/56 | 115/115 | 72/72 | 0/392 | 0/56 |
+| [Adversarial](data/masking_adversarial_samples.json) | 172 | 57/57 | 10/10 | 10/10 | 39/39 | 45/45 | 0/161 | 0/58 |
+
+The evaluators write [original Markdown](docs/MASKING_EVAL.md) and [JSON](docs/masking_eval.json), plus [adversarial Markdown](docs/MASKING_ADVERSARIAL_EVAL.md) and [JSON](docs/masking_adversarial_eval.json). The adversarial check requires exact entity types, values and counts for each sample. The new test file also checks original spans, placeholders and exact restoration.
+
+The 172 adversarial examples retain the original 114 fixtures in order. Repeated labels count separately. Each matching detection consumes one label, and extra occurrences count as false discoveries.
+
+**Limits for free text**
+
+- The mobile detector excludes valid dotted IPv4 addresses without a country prefix and filters version, price, serial-number and decimal-range contexts. Unusual mixed separators and ambiguous field labels can still cause misses or false alarms.
+- Address matches stop at line breaks. A limited list of common province and city names allows short prefixes before a district. A less common abbreviated city may remain visible even when the street is masked. Venue names and adjacent fields can still be ambiguous.
+- Explicit labels such as `Name:` and professional titles such as `Dr.` can introduce one surname. A single word after `Mr.` alone remains ambiguous. The rules can miss uncued names, unsupported scripts, OCR substitutions and other invisible characters.
+- `mask_text` skips literal placeholders already in the source, such as `[phone_1]`. A literal placeholder can still collide in `restore_text` if a caller edits the masked text or supplies an older or mismatched mapping. Use the unchanged text and its own mapping together.
+
+Keep additional safeguards for untrusted text. These rules cannot guarantee complete removal.
 
 ## API overview
 
@@ -116,13 +148,13 @@ All errors use top-level `{code, message}` (never FastAPI's default `{detail: ..
 |---|---|---|---|
 | 0 | Runnable deliverables + startup instructions | This repo: FastAPI + PostgreSQL 16 + Docker Compose + README; OpenAPI + tests | `docker compose up -d --build`; `docs/VERIFICATION.md` |
 | 1 | tokenize/detokenize per contract; direct DB query has no plaintext; old data decrypts after key rotation | AES-256-GCM vault, AAD, stored `key_id`; `FileKMS.rotate`; raw chats/rights details/approval reasons also encrypted; full view/export requires second-person approval | `test_01_vault.py` (3 evidence tests); `test_06_security.py::test_no_plaintext_in_tables_after_operations`; `test_07_approvals.py` |
-| 2 | Masking tool + ≥200 synthetic samples (spaces/hyphens, mixed addresses, foreign names…); phone/ID recall 100%, name/address ≥95%, FP rate stated | `app/masking.py`, 328-sample labeled set, `tools/eval_masking.py` | `docs/MASKING_EVAL.md` (self-authored synthetic set, not production accuracy): phone 1.0 (94/94), ID 1.0 (55/55), bank 1.0 (56/56), name 1.0 (115/115), address 1.0 (72/72); FDR 0.0 (0/392); negative samples with any detection 0/56; `test_04_masking.py` |
+| 2 | Masking SDK and synthetic evaluation. Phone/ID recall 100%, name/address ≥95%, error rates reported | `api/app/masking.py`, `tools/eval_masking.py`, `tools/eval_adversarial.py` | [Offline masking checks](#offline-masking-checks), `test_04_masking.py`, `test_08_masking_adversarial.py` |
 | 3 | detokenize rejected with no permission or no reason; both logged in audit trail | `vault_detokenize`: auth → role → reason → token → scope → revoked → approval; 400 `reason_required`, 403 `detokenize_forbidden`, 401 anonymous; denials append `vault.detokenize` entries (reason only as hash); approved requests are single-use | `test_02_auth_audit.py` (denials + reason-hash); `test_07_approvals.py` (approval required/mismatch/expired/replayed) |
 | 4 | Tampered audit line locatable by verification script | Hash chain binds row id, `prev_hash` + SHA-256, locked `audit_head` anchor; `/api/v1/audit/verify` and `tools/verify_audit.py` return `first_invalid_id`/reason; detects edited rows, missing middle rows and tail deletion (reporting the deleted tail id) | `test_02_auth_audit.py::test_audit_chain_detects_tampered_line`, `::test_audit_tail_deletion_detected_via_head_anchor` |
 | 5 | Time fast-forward cleanup deletes/anonymizes expired data with deletion record; consent withdrawal deletes immediately | `retention.run_cleanup` + background scheduler; withdrawal immediate delete; 24h minor (fail-closed on unknown birth), 90d non-hired, 30d raw messages, orphan/stale tokens; consent cannot overwrite withdrawn record | `test_05_retention.py` (11 tests incl. withdrawal, cleanup, minor/unknown birth, hired→rejected reset, rights, orphan/stale tokens, consent-withdrawn guard) |
 | 6 | Cross-city/site unauthorized access rejected; test case per role | RBAC dependencies + `can_access_data`/`can_detokenize`; 5 roles × scope matrix; recruiter requires station; rights-request & approval scope stored/filtered; consent/approval scope checks | `test_03_rbac.py`; `test_05_retention.py` (stationless recruiter, rights scope after deletion); `test_07_approvals.py` |
 | 7 | Dependency scan + OWASP self-test report, no unaddressed high-severity items | Pinned direct deps + transitive lock; OSV scan (Python packages) 0 vulnerabilities; OWASP Top 10 checklist + automated self-test (29 probes); PSF-2.0/MIT-0 license disclosure in `LICENSE_EXCEPTIONS.md` | `docs/DEPENDENCY_SCAN.md` (24 packages, 0 vulnerabilities, 0 failures), `docs/OWASP_TOP10_SELF_TEST.md`, `docs/SECURITY_PEN_TEST.md`, `LICENSE_EXCEPTIONS.md` |
-| 8 | Unit tests all green with one command + verification record | `tests/run_all.py` | `docs/VERIFICATION.md`; 42 tests OK, exit 0 (`docs/VERIFICATION_OUTPUT.txt`) |
+| 8 | Unit tests all green with one command + verification record | `tests/run_all.py` | `docs/VERIFICATION.md`; clean Docker/PostgreSQL 16 run: 56 tests OK + both masking evaluations PASS, exit 0 (`docs/VERIFICATION_OUTPUT.txt`) |
 
 ## Scope and known limitations (final 72h delivery items)
 
@@ -133,7 +165,7 @@ This is a **prebuild vertical slice**, not the final 72-hour delivery. Items to 
 - Login rate limiting/lockout and refresh-token rotation.
 - Actual automated processing jobs for rights `delete`/`copy` requests (prebuild tracks requests, deadlines and provides masked copy/correction/withdrawal/approval endpoints).
 - Redis 7.2 / Valkey, pgvector and outbox/Webhook event delivery are not included in this Task-5 slice (the service is Task-5-focused; integration with the wider 5-task platform and Task 1/3 event contracts is final-delivery work).
-- Expand masking evaluation with real-style adversarial samples (mixed scripts, OCR noise, nested contexts) and re-measure; current metrics are on a self-authored synthetic set and must not be presented as production accuracy.
+- Extend the two synthetic masking sets with independent cases for mixed scripts, OCR substitutions and nested contexts. Re-measure before delivery.
 - Base-image / system package vulnerability scanning (current OSV scan covers the 24 installed Python distributions only).
 - License exception: transitive `typing_extensions` is PSF-2.0 (required by the mandated FastAPI/Pydantic stack) and `cffi`/`scramp` are MIT-0; see `LICENSE_EXCEPTIONS.md` — obtain buyer written confirmation for PSF-2.0 before final delivery. No GPL/AGPL dependencies.
 

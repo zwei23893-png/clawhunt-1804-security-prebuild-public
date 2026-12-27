@@ -1,0 +1,1620 @@
+[
+  {
+    "id": 1,
+    "text": "电话：1 3 8 0 0 0 0 0 0 0 0，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "1 3 8 0 0 0 0 0 0 0 0"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "text": "请回拨 1-3-8-0-0-0-0-0-0-0-0，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "1-3-8-0-0-0-0-0-0-0-0"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "text": "备用号码 1 38 0000 0000，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "1 38 0000 0000"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "text": "手机或座机：+86 1 38 0000 0000，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "+86 1 38 0000 0000"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "text": "电话：138.0000.0000，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "138.0000.0000"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "text": "请回拨 (138) 0000-0000，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "(138) 0000-0000"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "text": "备用号码 138​0000​0000，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "138​0000​0000"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "text": "手机或座机：１３８００００００００，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "１３８００００００００"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "text": "电话：13 90000 0011，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "13 90000 0011"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "text": "请回拨 15-60000-0012，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "15-60000-0012"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "text": "备用号码 17.70000.0013，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "17.70000.0013"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "text": "手机或座机：1.800.000.0014，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "1.800.000.0014"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "text": "电话：(19) 9000 00015，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "(19) 9000 00015"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "text": "请回拨 18(600)00-0016，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "18(600)00-0016"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "text": "备用号码 158 0000 (0017)，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "158 0000 (0017)"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "text": "手机或座机：+86-(133)-0000-0018，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "+86-(133)-0000-0018"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "text": "电话：+86.18.8000.00019，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "+86.18.8000.00019"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "text": "请回拨 86 1-5-0 0000 0020，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "86 1-5-0 0000 0020"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "text": "备用号码 1‌31 0000-0021，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "1‌31 0000-0021"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "text": "手机或座机：18‍20000.0022，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "18‍20000.0022"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "text": "电话：1﻿3300000023，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "1﻿3300000023"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "text": "请回拨 +8​6 1‍8 9-0000-0024，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "+8​6 1‍8 9-0000-0024"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "text": "备用号码 ＋８６（１５９）００００－００２５，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "＋８６（１５９）００００－００２５"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "text": "手机或座机：１３．６００００．００２６，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "１３．６００００．００２６"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "text": "电话：1３７　００００　0027，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "1３７　００００　0027"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "text": "请回拨 1(5)2.0000.0028，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "1(5)2.0000.0028"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "text": "备用号码 028-00000029，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "028-00000029"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "text": "手机或座机：010 00000030，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "010 00000030"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "text": "电话：(021) 00000031，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "(021) 00000031"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "text": "请回拨 ０７５５－００００００３２，谢谢。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "０７５５－００００００３２"
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "text": "地址：四川省 成都市 武侯区 人民南路 四段 3 号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "四川省 成都市 武侯区 人民南路 四段 3 号"
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "text": "成都 高新区 天府三街 218 号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "成都 高新区 天府三街 218 号"
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "text": "收件地址: 四川成都 高新区 天府三街218号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "四川成都 高新区 天府三街218号"
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "text": "我住在成都市 高新区 天府三街 218 号 3 栋 2 单元 501 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "成都市 高新区 天府三街 218 号 3 栋 2 单元 501 室"
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "text": "地址：四川省成都市高新 区天府三街218号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "四川省成都市高新 区天府三街218号"
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "text": "浙江 杭州 西湖区 测试路 18 号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "浙江 杭州 西湖区 测试路 18 号"
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "text": "收件地址: 江苏南京 鼓楼区 星云巷 6 号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "江苏南京 鼓楼区 星云巷 6 号"
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "text": "我住在湖北省 武汉 洪山区 云朵街 20 号 2 幢 703 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "湖北省 武汉 洪山区 云朵街 20 号 2 幢 703 室"
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "text": "地址：广东省深圳市 南山 区 晨光大道 26 号 A 座 9 层。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "广东省深圳市 南山 区 晨光大道 26 号 A 座 9 层"
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "text": "上海市　浦东新区　星光路　42 号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "上海市　浦东新区　星光路　42 号"
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "text": "收件地址: 重庆 渝中区 晴空街 3 号院。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "重庆 渝中区 晴空街 3 号院"
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "text": "我住在星海社区 4 栋 2 单元 301 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "星海社区 4 栋 2 单元 301 室"
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "text": "地址：晴空小区 7 号楼 2 单元 201 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "晴空小区 7 号楼 2 单元 201 室"
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "text": "明月花园 二期 11 栋 5 单元 801 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "明月花园 二期 11 栋 5 单元 801 室"
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "text": "收件地址: 云杉公寓 C 座 1201 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "云杉公寓 C 座 1201 室"
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "text": "我住在杭州市 西湖区 蓝桥社区 6 幢 202 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "杭州市 西湖区 蓝桥社区 6 幢 202 室"
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "text": "地址：西安 雁塔区 星河小区 9 栋 8 层。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "西安 雁塔区 星河小区 9 栋 8 层"
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "text": "北京市 朝阳区 晴空路 10 号 星云大厦 B 座 502 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "北京市 朝阳区 晴空路 10 号 星云大厦 B 座 502 室"
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "text": "收件地址: 福建省 厦门市 思明区 晨风路 5 号 1 栋 2 单元 302 室。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "福建省 厦门市 思明区 晨风路 5 号 1 栋 2 单元 302 室"
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "text": "我住在南京市\t鼓楼区\t云帆街 8 号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "南京市\t鼓楼区\t云帆街 8 号"
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "text": "地址：苏州 工业园区 绿茵路 3 号 2 栋。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "苏州 工业园区 绿茵路 3 号 2 栋"
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "text": "联系人：John A. Smith 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "John A. Smith"
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "text": "姓名：José García 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "José García"
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "text": "Name: O'Connor 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "O'Connor"
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "text": "姓名：LI Ming 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "LI Ming"
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "text": "Ms. Anna van der Berg 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Anna van der Berg"
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "text": "联系人：Michael O'Neil 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Michael O'Neil"
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "text": "申请人：Mary-Jane Watson 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Mary-Jane Watson"
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "text": "收件人：JOHN SMITH 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "JOHN SMITH"
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "text": "候选人：Luis de la Cruz 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Luis de la Cruz"
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "text": "姓名：Müller 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Müller"
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "text": "Dr. Zoë Müller 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Zoë Müller"
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "text": "Mr. René D'Arcy 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "René D'Arcy"
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "text": "我叫Ana María López 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Ana María López"
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "text": "姓名：Jörg A. Weiß 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Jörg A. Weiß"
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "text": "客户：ÉLISE MARTIN 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "ÉLISE MARTIN"
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "text": "name: Sean O’Riley 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Sean O’Riley"
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "text": "Prof. Hanna von Stein 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Hanna von Stein"
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "text": "姓名：Jean-Pierre Dupré 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Jean-Pierre Dupré"
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "text": "Mrs. Ana P. de la Rosa 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Ana P. de la Rosa"
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "text": "Name: Nora K. J. Lane 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Nora K. J. Lane"
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "text": "联系人：Léa da Silva 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Léa da Silva"
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "text": "Name: CHEN Wei 已确认。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "CHEN Wei"
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "text": "主号 13.80000.0041，备用 028-00000042。",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "13.80000.0041"
+      },
+      {
+        "type": "phone",
+        "value": "028-00000042"
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "text": "联系人：Lara O'Bell，请拨 1 85-0000-0043。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Lara O'Bell"
+      },
+      {
+        "type": "phone",
+        "value": "1 85-0000-0043"
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "text": "我叫张三，住在成都 金牛区 星海路 9 号，电话 １３１－００００－００４４。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "张三"
+      },
+      {
+        "type": "address",
+        "value": "成都 金牛区 星海路 9 号"
+      },
+      {
+        "type": "phone",
+        "value": "１３１－００００－００４４"
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "text": "联系人：John A. Smith，电话 1-3-8-0-0-0-0-0-0-0-0，身份证 51010019900201000X，银行卡 6222 0000 0000 1000，地址：四川省 成都市 武侯区 人民南路 四段 3 号。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "John A. Smith"
+      },
+      {
+        "type": "phone",
+        "value": "1-3-8-0-0-0-0-0-0-0-0"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900201000X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1000"
+      },
+      {
+        "type": "address",
+        "value": "四川省 成都市 武侯区 人民南路 四段 3 号"
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "text": "姓名：José García，电话 +86 1 38 0000 0000，身份证 51010019900202001X，银行卡 6222 0000 0000 1001，地址：四川成都 高新区 天府三街218号。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "José García"
+      },
+      {
+        "type": "phone",
+        "value": "+86 1 38 0000 0000"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900202001X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1001"
+      },
+      {
+        "type": "address",
+        "value": "四川成都 高新区 天府三街218号"
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "text": "Name: O'Connor，电话 (138) 0000-0000，身份证 51010019900203002X，银行卡 6222 0000 0000 1002，地址：四川省成都市高新 区天府三街218号。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "O'Connor"
+      },
+      {
+        "type": "phone",
+        "value": "(138) 0000-0000"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900203002X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1002"
+      },
+      {
+        "type": "address",
+        "value": "四川省成都市高新 区天府三街218号"
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "text": "姓名：LI Ming，电话 １３８００００００００，身份证 51010019900204003X，银行卡 6222 0000 0000 1003，地址：江苏南京 鼓楼区 星云巷 6 号。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "LI Ming"
+      },
+      {
+        "type": "phone",
+        "value": "１３８００００００００"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900204003X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1003"
+      },
+      {
+        "type": "address",
+        "value": "江苏南京 鼓楼区 星云巷 6 号"
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "text": "Ms. Anna van der Berg，电话 15-60000-0012，身份证 51010019900205004X，银行卡 6222 0000 0000 1004，地址：广东省深圳市 南山 区 晨光大道 26 号 A 座 9 层。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Anna van der Berg"
+      },
+      {
+        "type": "phone",
+        "value": "15-60000-0012"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900205004X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1004"
+      },
+      {
+        "type": "address",
+        "value": "广东省深圳市 南山 区 晨光大道 26 号 A 座 9 层"
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "text": "联系人：Michael O'Neil，电话 1.800.000.0014，身份证 51010019900206005X，银行卡 6222 0000 0000 1005，地址：重庆 渝中区 晴空街 3 号院。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Michael O'Neil"
+      },
+      {
+        "type": "phone",
+        "value": "1.800.000.0014"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900206005X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1005"
+      },
+      {
+        "type": "address",
+        "value": "重庆 渝中区 晴空街 3 号院"
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "text": "申请人：Mary-Jane Watson，电话 18(600)00-0016，身份证 51010019900207006X，银行卡 6222 0000 0000 1006，地址：晴空小区 7 号楼 2 单元 201 室。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Mary-Jane Watson"
+      },
+      {
+        "type": "phone",
+        "value": "18(600)00-0016"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900207006X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1006"
+      },
+      {
+        "type": "address",
+        "value": "晴空小区 7 号楼 2 单元 201 室"
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "text": "收件人：JOHN SMITH，电话 +86-(133)-0000-0018，身份证 51010019900208007X，银行卡 6222 0000 0000 1007，地址：云杉公寓 C 座 1201 室。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "JOHN SMITH"
+      },
+      {
+        "type": "phone",
+        "value": "+86-(133)-0000-0018"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900208007X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1007"
+      },
+      {
+        "type": "address",
+        "value": "云杉公寓 C 座 1201 室"
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "text": "候选人：Luis de la Cruz，电话 86 1-5-0 0000 0020，身份证 51010019900209008X，银行卡 6222 0000 0000 1008，地址：西安 雁塔区 星河小区 9 栋 8 层。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Luis de la Cruz"
+      },
+      {
+        "type": "phone",
+        "value": "86 1-5-0 0000 0020"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900209008X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1008"
+      },
+      {
+        "type": "address",
+        "value": "西安 雁塔区 星河小区 9 栋 8 层"
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "text": "姓名：Müller，电话 18‍20000.0022，身份证 51010019900201009X，银行卡 6222 0000 0000 1009，地址：福建省 厦门市 思明区 晨风路 5 号 1 栋 2 单元 302 室。",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Müller"
+      },
+      {
+        "type": "phone",
+        "value": "18‍20000.0022"
+      },
+      {
+        "type": "id_card",
+        "value": "51010019900201009X"
+      },
+      {
+        "type": "bank_card",
+        "value": "6222 0000 0000 1009"
+      },
+      {
+        "type": "address",
+        "value": "福建省 厦门市 思明区 晨风路 5 号 1 栋 2 单元 302 室"
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "text": "安排面试请准时。",
+    "entities": []
+  },
+  {
+    "id": 88,
+    "text": "联系客服处理。",
+    "entities": []
+  },
+  {
+    "id": 89,
+    "text": "通知张先生明天到岗。",
+    "entities": []
+  },
+  {
+    "id": 90,
+    "text": "Mr. Robot is a TV show.",
+    "entities": []
+  },
+  {
+    "id": 91,
+    "text": "地址在成都市高新区，请在二楼等候。",
+    "entities": []
+  },
+  {
+    "id": 92,
+    "text": "会议时间：10:30-11:30，地点另行通知。",
+    "entities": []
+  },
+  {
+    "id": 93,
+    "text": "订单号 20261227001 已发货。",
+    "entities": []
+  },
+  {
+    "id": 94,
+    "text": "编号：AB12-34CD，请核对。",
+    "entities": []
+  },
+  {
+    "id": 95,
+    "text": "价格是 ¥12,800，含税。",
+    "entities": []
+  },
+  {
+    "id": 96,
+    "text": "我是来做技术支持，不是来面试的。",
+    "entities": []
+  },
+  {
+    "id": 97,
+    "text": "发货日期 2026-12-27，预计 2027.01.02 送达。",
+    "entities": []
+  },
+  {
+    "id": 98,
+    "text": "今日时段 13:00 至 18:30。",
+    "entities": []
+  },
+  {
+    "id": 99,
+    "text": "快递单号 SF202612270089，运输中。",
+    "entities": []
+  },
+  {
+    "id": 100,
+    "text": "发票编号 Z13800000000X 已作废。",
+    "entities": []
+  },
+  {
+    "id": 101,
+    "text": "报价 ￥１２，８００．００ 元，折扣另计。",
+    "entities": []
+  },
+  {
+    "id": 102,
+    "text": "成都 高新区 招聘会下周开始。",
+    "entities": []
+  },
+  {
+    "id": 103,
+    "text": "范围：四川省 成都市 武侯区。",
+    "entities": []
+  },
+  {
+    "id": 104,
+    "text": "仅限上海市浦东新区，具体地点待定。",
+    "entities": []
+  },
+  {
+    "id": 105,
+    "text": "武汉 洪山区有雨，出门带伞。",
+    "entities": []
+  },
+  {
+    "id": 106,
+    "text": "新模型 Nova-Lite 版本 v1.3.8 已发布。",
+    "entities": []
+  },
+  {
+    "id": 107,
+    "text": "软件版本 v1.38.0000.0000-beta 可更新。",
+    "entities": []
+  },
+  {
+    "id": 108,
+    "text": "Model Name: GPT-4.2",
+    "entities": []
+  },
+  {
+    "id": 109,
+    "text": "Open Data Forum opens today.",
+    "entities": []
+  },
+  {
+    "id": 110,
+    "text": "请在下午三点前确认参会人数。",
+    "entities": []
+  },
+  {
+    "id": 111,
+    "text": "联系人工客服请按零。",
+    "entities": []
+  },
+  {
+    "id": 112,
+    "text": "系统编号 13.8000.0000，已归档。",
+    "entities": []
+  },
+  {
+    "id": 113,
+    "text": "这是一个没有个人信息的合成示例。",
+    "entities": []
+  },
+  {
+    "id": 114,
+    "text": "本周（１３８）份问卷已回收。",
+    "entities": []
+  },
+  {
+    "id": 115,
+    "text": "服务器内网 IP 为 192.168.100.10，端口 8080。",
+    "entities": []
+  },
+  {
+    "id": 116,
+    "text": "网关地址 172.16.100.100 已连通。",
+    "entities": []
+  },
+  {
+    "id": 117,
+    "text": "单价 138.00 (100000) 已确认。",
+    "entities": []
+  },
+  {
+    "id": 118,
+    "text": "区间 13.5 - 18.50 - 2026 汇总。",
+    "entities": []
+  },
+  {
+    "id": 119,
+    "text": "订单金额 138.0000.0000 元",
+    "entities": []
+  },
+  {
+    "id": 120,
+    "text": "价格 1.3800000000 元",
+    "entities": []
+  },
+  {
+    "id": 121,
+    "text": "138.0000.0000 元",
+    "entities": []
+  },
+  {
+    "id": 122,
+    "text": "价格 1.3800000000",
+    "entities": []
+  },
+  {
+    "id": 123,
+    "text": "138.00 (100000)",
+    "entities": []
+  },
+  {
+    "id": 124,
+    "text": "13.5 - 18.50 - 2026",
+    "entities": []
+  },
+  {
+    "id": 125,
+    "text": "订单号 13020261227 已出库。",
+    "entities": []
+  },
+  {
+    "id": 126,
+    "text": "资产编码 1380-0000-000-9 已入库。",
+    "entities": []
+  },
+  {
+    "id": 127,
+    "text": "会议时间：14:00-15:30，请准时参会。",
+    "entities": []
+  },
+  {
+    "id": 128,
+    "text": "会议时间：14:00-15:30",
+    "entities": []
+  },
+  {
+    "id": 129,
+    "text": "Station Name: Chengdu North",
+    "entities": []
+  },
+  {
+    "id": 130,
+    "text": "App Name: Rider Helper",
+    "entities": []
+  },
+  {
+    "id": 131,
+    "text": "City Name: New York",
+    "entities": []
+  },
+  {
+    "id": 132,
+    "text": "System Name: Rider Helper",
+    "entities": []
+  },
+  {
+    "id": 133,
+    "text": "Service Name: City Helper",
+    "entities": []
+  },
+  {
+    "id": 134,
+    "text": "Product Name: Alpha Beta",
+    "entities": []
+  },
+  {
+    "id": 135,
+    "text": "意向区域：成都市高新区\n培训中心3楼面试",
+    "entities": []
+  },
+  {
+    "id": 136,
+    "text": "请前往客服中心1号窗口办理入职。",
+    "entities": []
+  },
+  {
+    "id": 137,
+    "text": "Mr. Robot season 4 is great.",
+    "entities": []
+  },
+  {
+    "id": 138,
+    "text": "网段 192.168.255.99 有更新。",
+    "entities": []
+  },
+  {
+    "id": 139,
+    "text": "升级包 Release 1.38.0000.0000 已签名。",
+    "entities": []
+  },
+  {
+    "id": 140,
+    "text": "升级包 build 1.38.0000.0000 已签名。",
+    "entities": []
+  },
+  {
+    "id": 141,
+    "text": "升级包 version 1.38.0000.0000 已签名。",
+    "entities": []
+  },
+  {
+    "id": 142,
+    "text": "升级包 ver 1.38.0000.0000 已签名。",
+    "entities": []
+  },
+  {
+    "id": 143,
+    "text": "升级包 版本号 1.38.0000.0000 已签名。",
+    "entities": []
+  },
+  {
+    "id": 144,
+    "text": "升级包 v 1.38.0000.0000 已签名。",
+    "entities": []
+  },
+  {
+    "id": 145,
+    "text": "致电 138–0000–1234 确认",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "138–0000–1234"
+      }
+    ]
+  },
+  {
+    "id": 146,
+    "text": "致电 138—0000—1234 确认",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "138—0000—1234"
+      }
+    ]
+  },
+  {
+    "id": 147,
+    "text": "座机 028-8888-1234",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "028-8888-1234"
+      }
+    ]
+  },
+  {
+    "id": 148,
+    "text": "座机 0755—8888—1234",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "0755—8888—1234"
+      }
+    ]
+  },
+  {
+    "id": 149,
+    "text": "座机 028–888–1234",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "028–888–1234"
+      }
+    ]
+  },
+  {
+    "id": 150,
+    "text": "电话 138­0000­1234",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "138­0000­1234"
+      }
+    ]
+  },
+  {
+    "id": 151,
+    "text": "回拨 +86 (136) 1111.2222 即可",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "+86 (136) 1111.2222"
+      }
+    ]
+  },
+  {
+    "id": 152,
+    "text": "回拨 +86 192.168.100.10",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "+86 192.168.100.10"
+      }
+    ]
+  },
+  {
+    "id": 153,
+    "text": "号码 192.168.010.10",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "192.168.010.10"
+      }
+    ]
+  },
+  {
+    "id": 154,
+    "text": "号码 192.168.256.10",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "192.168.256.10"
+      }
+    ]
+  },
+  {
+    "id": 155,
+    "text": "备用 13800001234，回拨 13800001234",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "13800001234"
+      },
+      {
+        "type": "phone",
+        "value": "13800001234"
+      }
+    ]
+  },
+  {
+    "id": 156,
+    "text": "原日志含 [phone_1]，回拨 13800001234",
+    "entities": [
+      {
+        "type": "phone",
+        "value": "13800001234"
+      }
+    ]
+  },
+  {
+    "id": 157,
+    "text": "Name: Smith",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Smith"
+      }
+    ]
+  },
+  {
+    "id": 158,
+    "text": "Dr. Smith will review the case.",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Smith"
+      }
+    ]
+  },
+  {
+    "id": 159,
+    "text": "Dr. Smith",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Smith"
+      }
+    ]
+  },
+  {
+    "id": 160,
+    "text": "Name: Elena Morales Team Lead",
+    "entities": [
+      {
+        "type": "name",
+        "value": "Elena Morales"
+      }
+    ]
+  },
+  {
+    "id": 161,
+    "text": "请把合同寄到 成都 高新区 天府三街 218 号，谢谢。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "成都 高新区 天府三街 218 号"
+      }
+    ]
+  },
+  {
+    "id": 162,
+    "text": "今天面试地点 成都 高新区 天府三街 218 号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "成都 高新区 天府三街 218 号"
+      }
+    ]
+  },
+  {
+    "id": 163,
+    "text": "明天上午去 武侯区 人民南路 3 号。",
+    "entities": [
+      {
+        "type": "address",
+        "value": "武侯区 人民南路 3 号"
+      }
+    ]
+  },
+  {
+    "id": 164,
+    "text": "收货人王五 成都 高新区 天府三街 218 号",
+    "entities": [
+      {
+        "type": "name",
+        "value": "王五"
+      },
+      {
+        "type": "address",
+        "value": "成都 高新区 天府三街 218 号"
+      }
+    ]
+  },
+  {
+    "id": 165,
+    "text": "地址：成都 高新区 天府三街 218 号 订单号 9988",
+    "entities": [
+      {
+        "type": "address",
+        "value": "成都 高新区 天府三街 218 号"
+      }
+    ]
+  },
+  {
+    "id": 166,
+    "text": "地址：成都 高新区 天府三街 218 号 工号 9988",
+    "entities": [
+      {
+        "type": "address",
+        "value": "成都 高新区 天府三街 218 号"
+      }
+    ]
+  },
+  {
+    "id": 167,
+    "text": "地址：成都 高新区 天府三街 218 号 编号 9988",
+    "entities": [
+      {
+        "type": "address",
+        "value": "成都 高新区 天府三街 218 号"
+      }
+    ]
+  },
+  {
+    "id": 168,
+    "text": "地址：四川 成都 高新区 天府三街 218 号",
+    "entities": [
+      {
+        "type": "address",
+        "value": "四川 成都 高新区 天府三街 218 号"
+      }
+    ]
+  },
+  {
+    "id": 169,
+    "text": "地址：广东 广州 天河区 体育西路 101 号",
+    "entities": [
+      {
+        "type": "address",
+        "value": "广东 广州 天河区 体育西路 101 号"
+      }
+    ]
+  },
+  {
+    "id": 170,
+    "text": "地址：广州 天河区 体育西路 101 号",
+    "entities": [
+      {
+        "type": "address",
+        "value": "广州 天河区 体育西路 101 号"
+      }
+    ]
+  },
+  {
+    "id": 171,
+    "text": "地址：浙江 杭州 西湖区 文三路 90 号",
+    "entities": [
+      {
+        "type": "address",
+        "value": "浙江 杭州 西湖区 文三路 90 号"
+      }
+    ]
+  },
+  {
+    "id": 172,
+    "text": "收件地址：杭州 西湖区 文三路 90 号\r\n地址：成都 高新区 天府三街 218 号",
+    "entities": [
+      {
+        "type": "address",
+        "value": "杭州 西湖区 文三路 90 号"
+      },
+      {
+        "type": "address",
+        "value": "成都 高新区 天府三街 218 号"
+      }
+    ]
+  }
+]

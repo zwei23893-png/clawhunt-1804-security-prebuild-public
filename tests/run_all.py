@@ -30,9 +30,10 @@ def main():
         env["SEED_DEMO"] = "0"
 
     print("=== masking evaluation ===")
-    rc = subprocess.run([sys.executable, str(ROOT / "tools" / "eval_masking.py")], cwd=ROOT, env=env).returncode
-    if rc:
-        return rc
+    for script in ("eval_masking.py", "eval_adversarial.py"):
+        rc = subprocess.run([sys.executable, str(ROOT / "tools" / script)], cwd=ROOT, env=env).returncode
+        if rc:
+            return rc
 
     print("\n=== unit tests ===")
     rc = subprocess.run(

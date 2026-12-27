@@ -1,4 +1,4 @@
-=== 2026-12-27 10:38:46 +08:00 clean-slate verification (post-Claude review fixes) ===
+=== 2026-12-27 22:34:53 +08:00 clean full verification (round-2 masking hardening merged) ===
 --- docker compose down -v ---
  Container clawhunt-1804-security-prebuild-api-1 Stopping 
  Container clawhunt-1804-security-prebuild-api-1 Stopped 
@@ -12,7 +12,75 @@
  Network clawhunt-1804-security-prebuild_default Removing 
  Volume clawhunt-1804-security-prebuild_kms_data Removed 
  Network clawhunt-1804-security-prebuild_default Removed 
+down_exit=0
 --- docker compose up -d --build ---
+ Image clawhunt-1804-security-prebuild-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 662B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 653B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 198B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.95kB done
+#5 DONE 0.0s
+
+#6 [1/9] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#6 resolve docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 0.0s done
+#6 DONE 0.0s
+
+#7 [8/9] COPY data /workspace/data
+#7 CACHED
+
+#8 [6/9] COPY tests /workspace/tests
+#8 CACHED
+
+#9 [2/9] WORKDIR /workspace
+#9 CACHED
+
+#10 [3/9] COPY api/requirements.lock.txt /workspace/api/requirements.lock.txt
+#10 CACHED
+
+#11 [4/9] RUN pip install --no-cache-dir -r /workspace/api/requirements.lock.txt
+#11 CACHED
+
+#12 [7/9] COPY tools /workspace/tools
+#12 CACHED
+
+#13 [5/9] COPY api/app /workspace/api/app
+#13 CACHED
+
+#14 [9/9] COPY docs /workspace/docs
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers done
+#15 exporting manifest sha256:a0407cc74b97dd072f6d93053ec2625b553e74cdfe4752c5e514a72de483095f done
+#15 exporting config sha256:36e87f50e1f596d06b32db359f7a373fccf2b283cc42851c0317f648f6f2e264 done
+#15 exporting attestation manifest sha256:cae86a3c15bdba4aa8c965b895ee63a4a319f11e74cce151ff8bbf8aabfae855 0.0s done
+#15 exporting manifest list sha256:b51650ef2842cdcae07140b6feb225e09aa46ac2e5656c448fcfd6fcd5d0fea3 0.0s done
+#15 naming to docker.io/library/clawhunt-1804-security-prebuild-api:latest done
+#15 unpacking to docker.io/library/clawhunt-1804-security-prebuild-api:latest done
+#15 DONE 0.1s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image clawhunt-1804-security-prebuild-api Built 
+ Network clawhunt-1804-security-prebuild_default Creating 
+ Volume clawhunt-1804-security-prebuild_kms_data Creating 
+ Volume clawhunt-1804-security-prebuild_kms_data Created 
+ Network clawhunt-1804-security-prebuild_default Created 
+ Container clawhunt-1804-security-prebuild-db-1 Creating 
+ Container clawhunt-1804-security-prebuild-db-1 Created 
  Container clawhunt-1804-security-prebuild-api-1 Creating 
  Container clawhunt-1804-security-prebuild-api-1 Created 
  Container clawhunt-1804-security-prebuild-db-1 Starting 
@@ -25,15 +93,17 @@ up_exit=0
 health_ready=True after_loops=3
 --- docker compose ps ---
 NAME                                    IMAGE                                 COMMAND                  SERVICE   CREATED         STATUS                   PORTS
-clawhunt-1804-security-prebuild-api-1   clawhunt-1804-security-prebuild-api   "uvicorn app.main:ap…"   api       5 seconds ago   Up 1 second              0.0.0.0:1804->8000/tcp, [::]:1804->8000/tcp
-clawhunt-1804-security-prebuild-db-1    postgres:16-alpine                    "docker-entrypoint.s…"   db        5 seconds ago   Up 5 seconds (healthy)   5432/tcp
+clawhunt-1804-security-prebuild-api-1   clawhunt-1804-security-prebuild-api   "uvicorn app.main:ap…"   api       6 seconds ago   Up 2 seconds             0.0.0.0:1804->8000/tcp, [::]:1804->8000/tcp
+clawhunt-1804-security-prebuild-db-1    postgres:16-alpine                    "docker-entrypoint.s…"   db        6 seconds ago   Up 6 seconds (healthy)   5432/tcp
 --- curl health ---
 {"status":"ok","service":"clawhunt-1804-security-prebuild"}
 HTTP 200
+health_exit=0
 --- generated runtime files in /data (no credentials printed) ---
-dev_credentials.json
-kms_keys.json
---- smoke demo (inside container) ---
+/data/dev_credentials.json
+/data/kms_keys.json
+runtime_files_exit=0
+--- smoke_demo (inside container) ---
 PASS health 200
 PASS login admin role= admin
 PASS login rec_cd city= 成都市
@@ -48,10 +118,10 @@ PASS rotate active_key_id= k2
 PASS old token decrypts after key rotation
 RESULT: PASS (smoke demo)
 smoke_exit=0
---- standalone audit verify CLI ---
+--- verify_audit.py ---
 {"ok": true, "entries": 15, "first_invalid_id": null, "reason": null}
 verify_audit_exit=0
---- run_all (PostgreSQL 16) ---
+--- run_all.py (masking eval x2 + all unit tests) ---
 samples: 328
 phone      recall=1.0000 (94/94)
 id_card    recall=1.0000 (55/55)
@@ -59,6 +129,16 @@ bank_card  recall=1.0000 (56/56)
 name       recall=1.0000 (115/115)
 address    recall=1.0000 (72/72)
 false_discovery_rate: 0.0 false_positive_sample_rate: 0.0 (0/56 negative samples) unlabeled_detections: 0
+RESULT: PASS
+172 samples, 161 labeled entities, 161 detections
+phone      recall=1.0000 (57/57)
+id_card    recall=1.0000 (10/10)
+bank_card  recall=1.0000 (10/10)
+address    recall=1.0000 (45/45)
+name       recall=1.0000 (39/39)
+FDR (unlabeled / detected) = 0.0000 (0/161)
+Negative samples with detections = 0.0000 (0/58)
+Samples with mismatched entities = 0
 RESULT: PASS
 test_direct_db_query_has_no_plaintext (test_01_vault.VaultTests.test_direct_db_query_has_no_plaintext) ... ok
 test_error_bodies_are_top_level_code_message (test_01_vault.VaultTests.test_error_bodies_are_top_level_code_message) ... ok
@@ -105,22 +185,37 @@ test_approval_mismatch_expiry_and_rejection (test_07_approvals.ApprovalFlowTests
 test_approval_single_use_under_concurrency (test_07_approvals.ApprovalFlowTests.test_approval_single_use_under_concurrency) ... ok
 test_copy_requires_approval_and_scope_filters (test_07_approvals.ApprovalFlowTests.test_copy_requires_approval_and_scope_filters) ... ok
 test_detokenize_requires_second_person_approval (test_07_approvals.ApprovalFlowTests.test_detokenize_requires_second_person_approval) ... ok
+test_address_context_and_field_boundaries (test_08_masking_adversarial.AdversarialMaskingTests.test_address_context_and_field_boundaries) ... ok
+test_adjacent_fields_and_overlap (test_08_masking_adversarial.AdversarialMaskingTests.test_adjacent_fields_and_overlap) ... ok
+test_adversarial_metrics (test_08_masking_adversarial.AdversarialMaskingTests.test_adversarial_metrics) ... ok
+test_dotted_number_context_and_ipv4 (test_08_masking_adversarial.AdversarialMaskingTests.test_dotted_number_context_and_ipv4) ... ok
+test_duplicate_entity_counts (test_08_masking_adversarial.AdversarialMaskingTests.test_duplicate_entity_counts) ... ok
+test_exact_spans_and_roundtrip (test_08_masking_adversarial.AdversarialMaskingTests.test_exact_spans_and_roundtrip) ... ok
+test_gate_rejects_unlabeled_and_missing_entities (test_08_masking_adversarial.AdversarialMaskingTests.test_gate_rejects_unlabeled_and_missing_entities) ... ok
+test_original_metrics (test_08_masking_adversarial.AdversarialMaskingTests.test_original_metrics) ... ok
+test_person_vs_platform_labels (test_08_masking_adversarial.AdversarialMaskingTests.test_person_vs_platform_labels) ... ok
+test_required_addresses_and_names (test_08_masking_adversarial.AdversarialMaskingTests.test_required_addresses_and_names) ... ok
+test_required_negatives (test_08_masking_adversarial.AdversarialMaskingTests.test_required_negatives) ... ok
+test_required_phones_and_all_split_positions (test_08_masking_adversarial.AdversarialMaskingTests.test_required_phones_and_all_split_positions) ... ok
+test_reserved_placeholders (test_08_masking_adversarial.AdversarialMaskingTests.test_reserved_placeholders) ... ok
+test_rich_text_numbers (test_08_masking_adversarial.AdversarialMaskingTests.test_rich_text_numbers) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 8.760s
+Ran 56 tests in 8.125s
 
 OK
-sys:1: ResourceWarning: unclosed <socket.socket fd=8, family=2, type=1, proto=6, laddr=('172.19.0.3', 56368), raddr=('172.19.0.2', 5432)>
-sys:1: ResourceWarning: unclosed <socket.socket fd=19, family=2, type=1, proto=6, laddr=('172.19.0.3', 50744), raddr=('172.19.0.2', 5432)>
-sys:1: ResourceWarning: unclosed <socket.socket fd=20, family=2, type=1, proto=6, laddr=('172.19.0.3', 50726), raddr=('172.19.0.2', 5432)>
-sys:1: ResourceWarning: unclosed <socket.socket fd=21, family=2, type=1, proto=6, laddr=('172.19.0.3', 50724), raddr=('172.19.0.2', 5432)>
-sys:1: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.19.0.3', 56366), raddr=('172.19.0.2', 5432)>
+
+samples=172 hits={'phone': 57, 'id_card': 10, 'bank_card': 10, 'address': 45, 'name': 39} fdr=0.0 negative triggers=0/58
+
+samples=328 hits={'phone': 94, 'id_card': 55, 'bank_card': 56, 'address': 72, 'name': 115} fdr=0.0 negative triggers=0/56
+sys:1: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.19.0.3', 47006), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=21, family=2, type=1, proto=6, laddr=('172.19.0.3', 47052), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=20, family=2, type=1, proto=6, laddr=('172.19.0.3', 47036), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=19, family=2, type=1, proto=6, laddr=('172.19.0.3', 47068), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('172.19.0.3', 47022), raddr=('172.19.0.2', 5432)>
 === masking evaluation ===
 
 === unit tests ===
 
 RESULT: PASS (masking evaluation targets + all unit tests green)
 run_all_exit=0
---- dep scan ---
-packages=24 vulnerabilities=0 failures=0
-dep_scan_exit=0

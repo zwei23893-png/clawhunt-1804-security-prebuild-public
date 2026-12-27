@@ -51,7 +51,8 @@ Command: `docker compose exec -T api python tools/verify_audit.py` → exit 0
 docker compose exec -T api python tests/run_all.py
 ```
 
-Observed exit code **0**; masking evaluation:
+Observed exit code **0** on a clean `docker compose down -v` / `up -d --build` cycle (2026-12-27; full
+transcript in `docs/VERIFICATION_OUTPUT.txt`). Original masking evaluation:
 
 ```
 samples: 328
@@ -64,16 +65,31 @@ false_discovery_rate: 0.0 false_positive_sample_rate: 0.0 (0/56 negative samples
 RESULT: PASS
 ```
 
+Adversarial masking evaluation:
+
+```
+172 samples, 161 labeled entities, 161 detections
+phone      recall=1.0000 (57/57)
+id_card    recall=1.0000 (10/10)
+bank_card  recall=1.0000 (10/10)
+address    recall=1.0000 (45/45)
+name       recall=1.0000 (39/39)
+FDR (unlabeled / detected) = 0.0000 (0/161)
+Negative samples with detections = 0.0000 (0/58)
+Samples with mismatched entities = 0
+RESULT: PASS
+```
+
 Unit/contract/security/approval tests:
 
 ```
-Ran 42 tests in 8.760s
+Ran 56 tests in 8.125s
 OK
 
 RESULT: PASS (masking evaluation targets + all unit tests green)
 ```
 
-Test inventory (42 tests):
+Test inventory (56 tests):
 
 - `test_01_vault.py` (4): tokenize/detokenize/masking with approval, direct DB no plaintext, key rotation, error bodies.
 - `test_02_auth_audit.py` (9): login/JWT errors, permission/reason denials audited, audit chain tamper detection, tail-deletion detection reporting the deleted id, audit never stores free-text reason plaintext, anomaly alert, audit access control.
@@ -82,6 +98,7 @@ Test inventory (42 tests):
 - `test_05_retention.py` (11): withdrawal immediate delete, cleanup, minor + unknown birth fail-closed, hired→rejected reset, rights deadline/detail encryption/scope after deletion, recruiter station requirement + station-manager minimal tokenize, consent-withdrawn guard, orphan/stale token cleanup, correction/copy.
 - `test_06_security.py` (5): SQL injection probes, alg=none/tampered JWT, anonymous detokenize audited, no plaintext in all tables (raw/rights/approval encrypted), OpenAPI paths.
 - `test_07_approvals.py` (4): second-person approval for detokenize (self-approval denied, single-use replay denied, mismatch/expired/rejected/role checks), copy approval + scope-filtered approval list, approver restrictions, **5-thread concurrent replay test (exactly one 200, four 403)**.
+- `test_08_masking_adversarial.py` (14): original 328-sample and 172-sample adversarial metrics (exact spans/placeholders/roundtrip), split-position phones and rich-text numbers, spaced addresses and name cues, adjacent fields/overlaps, reserved literal placeholders, duplicate-entity counting, gate rejection of unlabeled/missing entities, required negatives; no FastAPI dependency.
 
 ## 5. OpenAPI
 
@@ -106,7 +123,8 @@ final-delivery item. License exception (transitive PSF-2.0 `typing_extensions`) 
 Remediation history: an earlier draft pinned older versions (cryptography 44.0.0, PyJWT 2.10.1,
 pg8000 1.31.2, …) which OSV flagged (72 advisories). Dependencies were upgraded to the current
 pinned versions in `api/requirements.lock.txt`, `httpx/certifi` were removed (tests use stdlib HTTP),
-the image was rebuilt, and all 42 tests were re-run green against PostgreSQL 16.
+the image was rebuilt, and after the round-2 masking hardening merge all 56 tests were re-run green
+against PostgreSQL 16 (clean Compose run, `docs/VERIFICATION_OUTPUT.txt`).
 
 ## 7. Reproduce from a clean checkout
 

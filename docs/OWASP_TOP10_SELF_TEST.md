@@ -1,7 +1,7 @@
 # OWASP Top 10 (2021) self-test — Task 5/5 prebuild
 
 Scope: the FastAPI data-security/compliance service in this repository (prebuild vertical slice).
-Method: design review + automated tests in `tests/` (run `docker compose exec -T api python tests/run_all.py`, 42 tests).
+Method: design review + automated tests in `tests/` (run `docker compose exec -T api python tests/run_all.py`, 56 tests).
 Status: **Implemented** (covered and tested), **Partial** (covered for prebuild; residual work listed).
 
 | # | Risk | Status | Implemented controls | Evidence / test cases |

@@ -12,6 +12,8 @@ Usage:
     restore_text(result["masked"], result["mapping"])
 """
 import re
+from collections import Counter
+from ipaddress import AddressValueError, IPv4Address
 
 SURNAMES = set(
     "王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾肖田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈姚卢姜崔钟谭陆汪范金石廖贾夏韦付方白邹孟熊秦邱江尹薛闫段雷侯龙史陶黎贺顾毛郝龚邵万钱严覃武戴莫孔向汤"
@@ -36,13 +38,58 @@ TYPE_LABELS = {
 }
 
 ID_RE = re.compile(r"(?<![0-9A-Za-z])\d{17}[\dXx](?![0-9A-Za-z])")
+# One input character per output character. Match on this view only, and
+# always take the returned value from the original text at the same offsets.
+_PHONE_TRANSLATION = str.maketrans("０１２３４５６７８９＋－．（）–—\u00ad", "0123456789+-.()---")
+_PHONE_SPACE = r"[^\S\r\n]|[\u200b\u200c\u200d\ufeff]"
+_GAP = rf"(?:{_PHONE_SPACE}|[.()\-])*"
 PHONE_RE = re.compile(
-    r"(?<![\dA-Za-z])(?:\+?86[-\s]*)?1[3-9](?:[-\s]*\d){9}(?![\dA-Za-z])"
+    rf"(?<![\dA-Za-z])(?:\((?:{_PHONE_SPACE})*)?"
+    rf"(?:(?:\+{_GAP})?8{_GAP}6{_GAP})?1{_GAP}[3-9](?:{_GAP}[0-9]){{9}}(?![\dA-Za-z])"
 )
-LANDLINE_RE = re.compile(r"(?<![\dA-Za-z])0\d{2,3}[-\s]\d{7,8}(?![\dA-Za-z])")
+_VERSION_LABEL = re.compile(
+    r"(?i:版本号?|(?<![A-Za-z])(?:release|build|version|ver\.?|v))[：:\s#=-]*$"
+)
+_AMOUNT_LABEL = re.compile(r"(?:金额|价格|单价|总价|售价|报价|费用|[¥￥$])(?:为|是)?[：:\s¥￥$]*$")
+_AMOUNT_UNIT = re.compile(r"\s*(?:元|圆|人民币|RMB|CNY|美元)", re.I)
+_SERIAL_LABEL = re.compile(r"(?:订单号|资产编码|快递单号)[：:\s]*$")
+# Also reject compact price(quantity) and decimal-decimal joins. A phone
+# may still have a four-digit group followed by a different separator.
+_DECIMAL_JOIN = re.compile(r"\s[-(]|-\s|\.\s|\s\.|\.[0-9]{1,2}(?:\(|-[0-9]+\.)")
+_PHONE_CLOSE = re.compile(rf"(?:{_PHONE_SPACE})*\)")
+LANDLINE_RE = re.compile(
+    r"(?<![\dA-Za-z])(?:\(0\d{2,3}\)[ \t-]*|0\d{2,3}[- \t　])"
+    r"\d{3,4}-?\d{4}(?![\dA-Za-z])"
+)
+
+
 BANK_RE = re.compile(
     r"(?<![0-9A-Za-z])(?:\d{16,19}|\d{4}(?:[-\s]\d{4}){3}(?:[-\s]\d{3})?)(?![0-9A-Za-z])"
 )
+
+
+def _non_phone_context(view, match):
+    """Disambiguate a mobile-shaped span without altering its offsets."""
+    value = match.group()
+    before = view[max(0, match.start() - 32):match.start()]
+    if _SERIAL_LABEL.search(before) and re.fullmatch(r"[0-9-]+", value):
+        return True
+    if "." not in value:
+        return False
+    if (_VERSION_LABEL.search(before) or _AMOUNT_LABEL.search(before)
+            or _AMOUNT_UNIT.match(view, match.end())):
+        return True
+    # A decimal followed by a spaced range or quantity cannot be joined.
+    # Keep prefix grouping before the first dot, e.g. +86 (136) 1111.2222.
+    if _DECIMAL_JOIN.search(value, max(0, value.index(".") - 1)):
+        return True
+    if value.count(".") == 3:
+        try:
+            IPv4Address(value.strip("()"))
+        except AddressValueError:
+            return False
+        return True
+    return False
 
 
 def _is_cn_id_number(value: str) -> bool:
@@ -59,13 +106,26 @@ def _is_cn_id_number(value: str) -> bool:
     return 11 <= region <= 65 and 1900 <= year <= 2200 and 1 <= month <= 12 and 1 <= day <= 31
 
 _SEP = r"\s*"
+# Abbreviated administrative names are only accepted before a district.
+# Explicit 省 / 市 forms still work without a gazetteer.
+_PROVINCES = (
+    "河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|广东|海南|"
+    "四川|贵州|云南|陕西|甘肃|青海|台湾|内蒙古|广西|西藏|宁夏|新疆"
+)
+_CITIES = (
+    "北京|天津|上海|重庆|香港|澳门|石家庄|太原|呼和浩特|沈阳|大连|长春|哈尔滨|南京|苏州|无锡|"
+    "杭州|宁波|温州|合肥|福州|厦门|南昌|济南|青岛|郑州|武汉|长沙|广州|深圳|东莞|佛山|珠海|"
+    "南宁|海口|成都|贵阳|昆明|拉萨|西安|兰州|西宁|银川|乌鲁木齐|台北"
+)
+_SHORT_REGION = rf"(?:(?:{_PROVINCES})\s*)?(?:{_CITIES})\s+"
 _ADDR_PATTERNS = [
     # Full/mixed administrative address with street or community token + tail units
     re.compile(
-        r"(?:(?:[\u4e00-\u9fa5]{2,4}(?:省|自治区|特别行政区))" + _SEP + r")?"
-        r"(?:(?:[\u4e00-\u9fa5]{2,4}市)" + _SEP + r")?"
-        r"(?:(?:[\u4e00-\u9fa5]{1,7}\s*(?:区|县|旗))" + _SEP + r")?"
-        r"(?:[\u4e00-\u9fa5A-Za-z0-9#\-]{1,16}"
+        r"(?:(?:[\u4e00-\u9fa5]{2,4}\s*(?:省|自治区|特别行政区))" + _SEP + r")?"
+        r"(?:(?:[\u4e00-\u9fa5]{2,4}\s*市)" + _SEP + r")?"
+        rf"(?:(?:{_SHORT_REGION})?"
+        r"[\u4e00-\u9fa5]{1,7}\s*(?:区|县|旗)" + _SEP + r")?"
+        r"(?:[\u4e00-\u9fa5A-Za-z0-9#\-]{1,16}\s*"
         r"(?:大道|路|街|巷|弄|村|镇|街道|社区|小区|花园|公寓|大厦|广场|中心|院|里|坊|苑|阁|轩|庭))"
         r"(?:\s*(?:[\u4e00-\u9fa5A-Za-z0-9#\-]{0,16}\s*"
         r"(?:号|栋|幢|座|单元|层|楼|室|户|铺|期|区|段|弄|巷|园|中心|大厦|广场|小区|花园|公寓|院|大学|学院|学校|医院|公司|集团|市场|商城|酒店|宾馆|研究院|科技园|产业园|软件园)))+"
@@ -90,9 +150,13 @@ _ADDR_PATTERNS = [
     ),
 ]
 _ADDR_TRIM_PREFIX = re.compile(
-    r"^(?:现居住地址|收货地址|联系地址|家庭住址|详细地址|地址|住址|居住地址|我现住在|本人现住在|我住在|"
+    r"^(?:现居住地址|地址在|请前往|前往|请送到|收件地址|收货地址|联系地址|家庭住址|详细地址|地址|住址|居住地址|我现住在|本人现住在|我住在|"
     r"本人住在|现住在|目前住在|现居|居住在|住在|家住|我住|位于|送往|寄往|送到|寄到|在|到)[：:\s]*"
 )
+
+_ADDR_TRAILING_LABEL = re.compile(r"(?:手机|电话|座机|身份证|银行卡|账|证件|订单|工|编)号")
+_VENUE_ONLY = re.compile(r"(?:客服|服务|培训|办事|接待)中心\s*\d+\s*(?:号|楼|层)")
+_LINE_BREAK = re.compile(r"[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]")
 
 _NAME_STOPWORDS = [
     "今年", "电话", "手机", "联系", "的", "是", "在", "先生", "女士", "小姐", "同学", "师傅", "阿姨", "叔叔",
@@ -101,15 +165,58 @@ _NAME_STOPWORDS = [
     "面试", "入职", "培训", "体检", "签约", "上班", "前往", "过来", "办理", "参加", "进行", "咨询",
 ]
 _CN_CUES = re.compile(
-    r"(?:我叫|我是|名字叫|叫做|姓名|名字|联系人|申请人|候选人|求职者|收件人|患者|报名人|入住人|客户|"
+    r"(?:我叫|我是|名字叫|叫做|姓名|名字|联系人|申请人|候选人|求职者|收件人|收货人|患者|报名人|入住人|客户|"
     r"回访|联系|通知|转告|告知|询问|安排|接待|称呼|找|约见|预约|叫)"
     r"[：:\s]*([\u4e00-\u9fa5·]{2,10})"
 )
 _TITLE_AFTER = re.compile(r"([\u4e00-\u9fa5]{1,5})(?:先生|女士|小姐|同学|师傅|阿姨|叔叔)")
-_FOREIGN_RE = re.compile(
-    r"(?:我叫|姓名|名字|联系人|申请人|候选人|收件人|客户|Name|name|Mr\.?|Ms\.?|Mrs\.?|Dr\.?|Prof\.?)"
-    r"[：:\s]*((?:[A-Z][a-z]+)(?:[\s\.\-]+(?:[A-Z][a-z]+)){1,3})"
+_FOREIGN_CUE = re.compile(
+    r"(?:(?P<label>我叫|姓名|名字|联系人|申请人|候选人|收件人|收货人|客户|(?<![A-Za-z])(?i:name)(?=[：:\s]))"
+    r"|(?<![A-Za-z])(?:Mr|Ms|Mrs|Dr|Prof)(?:\.|(?=\s)))[：: \t　]*"
 )
+_NON_PERSON_LABEL = re.compile(r"(?i:\b(?:model|product|file|company|project|package|station|app|service|city|system))\s+$")
+_LATIN = r"A-Za-zÀ-ÖØ-öø-ÿĀ-ſƀ-ɏḀ-ỿ"
+_FOREIGN_WORD = re.compile(
+    rf"(?:[{_LATIN}]\.|[{_LATIN}]{{1,24}}(?:['’\-][{_LATIN}]{{1,24}}){{0,2}})"
+    rf"(?![{_LATIN}0-9_'’\-])"
+)
+_PARTICLES = {"da", "das", "de", "del", "della", "der", "di", "do", "dos", "du", "la", "le", "van", "von"}
+_ROLE_TITLE = re.compile(r"(?:Team Lead|Project Manager|Sales Manager|Shift Supervisor)\b", re.I)
+_WORD_SPACE = re.compile(r"[ \t　]+|\.")
+
+
+def _foreign_name_end(text, cue):
+    """Keep the last complete surname, excluding trailing particles/initials."""
+    if cue["label"] and cue["label"].lower() == "name":
+        if _NON_PERSON_LABEL.search(text[max(0, cue.start() - 24):cue.start()]):
+            return None
+    # Explicit field syntax or professional titles allow a single surname.
+    explicit = cue["label"] and (":" in cue.group() or "：" in cue.group())
+    single = explicit or cue.group().startswith(("Dr.", "Prof."))
+    pos = cue.end()
+    end = None
+    for index in range(5):
+        if end and _ROLE_TITLE.match(text, pos):
+            break
+        match = _FOREIGN_WORD.match(text, pos)
+        if not match:
+            break
+        word = match.group()
+        if text.startswith((":", "："), match.end()):
+            break  # the next field label, e.g. Phone:
+        if word in _PARTICLES or word.endswith("."):
+            if not index or (word.endswith(".") and not word[0].isupper()):
+                break
+        elif len(word) >= 2 and word[0].isupper():
+            if index or single or (cue["label"] and (not word.isascii() or "'" in word or "-" in word)):
+                end = match.end()
+        else:
+            break
+        space = _WORD_SPACE.match(text, match.end())
+        if not space:
+            break
+        pos = space.end()
+    return end
 
 
 def _valid_cn_name(name: str) -> bool:
@@ -150,6 +257,9 @@ def _trim_cn_candidate(raw: str):
 
 def _detect_addresses(text: str):
     spans = []
+    # All three patterns use whitespace internally. Give them a view with
+    # hard boundaries for every line separator, without shifting positions.
+    text = _LINE_BREAK.sub(",", text)
     for rx in _ADDR_PATTERNS:
         for m in rx.finditer(text):
             start, end = m.start(), m.end()
@@ -158,8 +268,13 @@ def _detect_addresses(text: str):
             if trim:
                 start += trim.end()
                 raw = raw[trim.end():]
-            raw = raw.rstrip("，,。.;；:：!?？")
+            label = _ADDR_TRAILING_LABEL.search(raw)
+            if label:
+                raw = raw[:label.start()]
+            raw = raw.rstrip()
             end = start + len(raw)
+            if _VENUE_ONLY.fullmatch(raw) and text.startswith(("窗口", "面试", "报到", "办理"), end):
+                continue
             if len(raw) >= 4:
                 spans.append((start, end, "address", raw))
     return spans
@@ -182,10 +297,10 @@ def _detect_names(text: str):
                 start = m.start(1) + len(raw) - length
                 spans.append((start, start + length, "name", cand))
                 break
-    for m in _FOREIGN_RE.finditer(text):
-        cand = m.group(1)
-        start = m.start(1)
-        spans.append((start, start + len(cand), "name", cand))
+    for cue in _FOREIGN_CUE.finditer(text):
+        end = _foreign_name_end(text, cue)
+        if end is not None:
+            spans.append((cue.end(), end, "name", text[cue.end():end]))
     return spans
 
 
@@ -193,22 +308,40 @@ def detect_entities(text: str):
     """Return non-overlapping entities sorted by position.
 
     Each entity is a dict: {"type", "value", "start", "end"}.
-    Priority when spans overlap: id_card > phone > bank_card > address > name.
+    Longest span wins. Priority for ties: id_card > phone > bank_card > address > name.
     """
     priority = {"id_card": 1, "phone": 2, "bank_card": 3, "address": 4, "name": 5}
     candidates = []
     for m in ID_RE.finditer(text):
         if _is_cn_id_number(m.group(0)):
             candidates.append((priority["id_card"], -(m.end() - m.start()), m.start(), m.end(), "id_card", m.group(0)))
+    phone_view = text.translate(_PHONE_TRANSLATION)
     for rx in (PHONE_RE, LANDLINE_RE):
-        for m in rx.finditer(text):
-            candidates.append((priority["phone"], -(m.end() - m.start()), m.start(), m.end(), "phone", m.group(0)))
+        for m in rx.finditer(phone_view):
+            start, end = m.span()
+            if rx is PHONE_RE and _non_phone_context(phone_view, m):
+                continue
+            # Include a closing parenthesis only if it completes a phone group.
+            if m.group().count("(") > m.group().count(")"):
+                close = _PHONE_CLOSE.match(phone_view, end)
+                if close:
+                    end = close.end()
+            candidates.append((priority["phone"], start - end, start, end, "phone", text[start:end]))
     for m in BANK_RE.finditer(text):
         candidates.append((priority["bank_card"], -(m.end() - m.start()), m.start(), m.end(), "bank_card", m.group(0)))
-    for start, end, kind, value in _detect_addresses(text):
-        candidates.append((priority["address"], -(end - start), start, end, kind, value))
     for start, end, kind, value in _detect_names(text):
         candidates.append((priority["name"], -(end - start), start, end, kind, value))
+
+    # In whitespace-delimited forms a name can look like an abbreviated city,
+    # and a phone prefix like a room number. Mark just those field boundaries
+    # as punctuation in the address view, preserving all original offsets.
+    address_view = list(text)
+    for _, _, start, end, kind, _ in candidates:
+        boundary = end if kind == "name" else start - 1
+        if 0 <= boundary < len(text) and text[boundary].isspace():
+            address_view[boundary] = ","
+    for start, end, kind, value in _detect_addresses("".join(address_view)):
+        candidates.append((priority["address"], -(end - start), start, end, kind, value))
 
     # Longest span wins on overlap (a bank-card match must beat an 11-digit phone
     # subsequence inside it); ties fall back to type priority (id_card > phone > ...).
@@ -227,6 +360,7 @@ def mask_text(text: str) -> dict:
     """Mask PII in text. Returns masked text, mapping and entity spans."""
     entities = detect_entities(text)
     counters = {}
+    reserved = set(re.findall(r"\[[a-z_]+_[0-9]+\]", text))
     mapping = {}
     out = []
     cursor = 0
@@ -234,8 +368,12 @@ def mask_text(text: str) -> dict:
     for ent in entities:
         start, end = ent["start"], ent["end"]
         out.append(text[cursor:start])
-        counters[ent["type"]] = counters.get(ent["type"], 0) + 1
-        placeholder = f"[{ent['type']}_{counters[ent['type']]}]"
+        kind = ent["type"]
+        index = counters.get(kind, 0) + 1
+        while f"[{kind}_{index}]" in reserved:
+            index += 1
+        counters[kind] = index
+        placeholder = f"[{kind}_{index}]"
         out.append(placeholder)
         mapping[placeholder] = {"type": ent["type"], "value": ent["value"]}
         enriched.append({**ent, "placeholder": placeholder})
@@ -256,7 +394,8 @@ def evaluate_samples(samples: list) -> dict:
 
     Sample format: {"id": ..., "text": "...", "entities": [{"type": "...", "value": "..."}]}.
     Recall = detected labeled (type, value) pairs / total labeled pairs.
-    False positive rate = unlabeled detections / all detections.
+    Each label can be consumed once, including repeated identical pairs.
+    False discovery rate = unlabeled detections / all detections.
     """
     totals = {"phone": 0, "id_card": 0, "bank_card": 0, "address": 0, "name": 0}
     hits = {k: 0 for k in totals}
@@ -266,7 +405,7 @@ def evaluate_samples(samples: list) -> dict:
     negative_samples = 0
     negative_with_detection = 0
     for sample in samples:
-        expected = {(e["type"], e["value"]) for e in sample.get("entities", [])}
+        expected = Counter((e["type"], e["value"]) for e in sample.get("entities", []))
         is_negative = not expected
         if is_negative:
             negative_samples += 1
@@ -279,7 +418,8 @@ def evaluate_samples(samples: list) -> dict:
             negative_with_detection += 1
         total_detections += len(detected)
         for key in detected:
-            if key in expected:
+            if expected[key]:
+                expected[key] -= 1
                 hits[key[0]] += 1
             else:
                 false_positives += 1

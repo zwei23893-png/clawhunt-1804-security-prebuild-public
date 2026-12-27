@@ -10,7 +10,7 @@
 - Stack: `docker compose up -d --build` → `postgres:16-alpine` + `python:3.12-slim` API (port 1804→8000)
 - Credentials: random synthetic dev passwords generated at first start in `/data/dev_credentials.json` (nothing hardcoded in repo)
 - Command: `docker compose exec -T api python tests/run_all.py`
-- Result: **42/42 unit tests OK**, masking evaluation **PASS** (328 samples), exit code 0
+- Result: **56/56 unit tests OK**, masking evaluations **PASS** (328 original + 172 adversarial samples), exit code 0
 
 ## Probes and results
 
@@ -66,9 +66,13 @@ None open in the prebuild scope (OSV Python inventory: 0 known vulnerabilities; 
 6. **Audit retention ≥6 months archival** not implemented yet (append-only DB table exists; cold export /
    retention verification job is final-delivery work). Background cleanup scheduler runs in-process; an
    external cron/worker (Redis/Valkey + outbox) is the production form.
-7. **Masking evaluation set is synthetic and self-authored** (328 samples / 392 labeled entities / 56 negatives;
-   recall 1.0 for phone/ID/bank/name/address; FDR 0; negative sample detection 0/56). Final delivery: add
-   real-style adversarial samples (mixed scripts, OCR noise, nested contexts) and re-measure.
+7. **Masking evaluation sets are synthetic and self-authored** (original: 328 samples / 392 labeled entities /
+   56 negatives; adversarial: 172 samples / 161 labeled entities / 58 negatives; both runs: recall 1.0 for
+   phone/ID/bank/name/address, FDR 0, negative sample detection 0/56 and 0/58; see
+   `docs/MASKING_ADVERSARIAL_EVAL.md`). These are regression fixtures for known edge cases (split/rich-text
+   phones, spaced addresses, foreign names, IPv4/amount/version negatives), not a production-accuracy
+   guarantee; final delivery still needs broader real-style samples (OCR noise, nested contexts, uncued names)
+   and re-measurement.
 8. **Base-image / system package vulnerability scan** is not covered by the OSV Python inventory; final delivery
    should run Trivy/Grype or equivalent against the images.
 9. **Redis/Valkey, pgvector, outbox/Webhook event delivery** are outside this Task-5 slice; integrate in the final platform package.
