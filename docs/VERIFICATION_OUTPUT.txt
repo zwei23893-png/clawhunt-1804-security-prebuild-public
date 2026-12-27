@@ -1,4 +1,4 @@
-=== 2026-12-27 10:22:04 +08:00 clean-slate verification (final) ===
+=== 2026-12-27 10:38:46 +08:00 clean-slate verification (post-Claude review fixes) ===
 --- docker compose down -v ---
  Container clawhunt-1804-security-prebuild-api-1 Stopping 
  Container clawhunt-1804-security-prebuild-api-1 Stopped 
@@ -25,8 +25,8 @@ up_exit=0
 health_ready=True after_loops=3
 --- docker compose ps ---
 NAME                                    IMAGE                                 COMMAND                  SERVICE   CREATED         STATUS                   PORTS
-clawhunt-1804-security-prebuild-api-1   clawhunt-1804-security-prebuild-api   "uvicorn app.main:ap…"   api       6 seconds ago   Up 1 second              0.0.0.0:1804->8000/tcp, [::]:1804->8000/tcp
-clawhunt-1804-security-prebuild-db-1    postgres:16-alpine                    "docker-entrypoint.s…"   db        6 seconds ago   Up 5 seconds (healthy)   5432/tcp
+clawhunt-1804-security-prebuild-api-1   clawhunt-1804-security-prebuild-api   "uvicorn app.main:ap…"   api       5 seconds ago   Up 1 second              0.0.0.0:1804->8000/tcp, [::]:1804->8000/tcp
+clawhunt-1804-security-prebuild-db-1    postgres:16-alpine                    "docker-entrypoint.s…"   db        5 seconds ago   Up 5 seconds (healthy)   5432/tcp
 --- curl health ---
 {"status":"ok","service":"clawhunt-1804-security-prebuild"}
 HTTP 200
@@ -107,14 +107,14 @@ test_copy_requires_approval_and_scope_filters (test_07_approvals.ApprovalFlowTes
 test_detokenize_requires_second_person_approval (test_07_approvals.ApprovalFlowTests.test_detokenize_requires_second_person_approval) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 7.884s
+Ran 42 tests in 8.760s
 
 OK
-sys:1: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('172.19.0.3', 59484), raddr=('172.19.0.2', 5432)>
-sys:1: ResourceWarning: unclosed <socket.socket fd=21, family=2, type=1, proto=6, laddr=('172.19.0.3', 49264), raddr=('172.19.0.2', 5432)>
-sys:1: ResourceWarning: unclosed <socket.socket fd=20, family=2, type=1, proto=6, laddr=('172.19.0.3', 49280), raddr=('172.19.0.2', 5432)>
-sys:1: ResourceWarning: unclosed <socket.socket fd=19, family=2, type=1, proto=6, laddr=('172.19.0.3', 49254), raddr=('172.19.0.2', 5432)>
-sys:1: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.19.0.3', 59480), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=8, family=2, type=1, proto=6, laddr=('172.19.0.3', 56368), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=19, family=2, type=1, proto=6, laddr=('172.19.0.3', 50744), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=20, family=2, type=1, proto=6, laddr=('172.19.0.3', 50726), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=21, family=2, type=1, proto=6, laddr=('172.19.0.3', 50724), raddr=('172.19.0.2', 5432)>
+sys:1: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.19.0.3', 56366), raddr=('172.19.0.2', 5432)>
 === masking evaluation ===
 
 === unit tests ===
@@ -122,8 +122,5 @@ sys:1: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=6,
 RESULT: PASS (masking evaluation targets + all unit tests green)
 run_all_exit=0
 --- dep scan ---
-packages=24 vulnerabilities=0 failures=3
-dep_scan_exit=0
---- dep scan retry (OSV transient) ---
 packages=24 vulnerabilities=0 failures=0
 dep_scan_exit=0

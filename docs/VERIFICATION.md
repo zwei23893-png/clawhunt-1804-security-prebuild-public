@@ -67,7 +67,7 @@ RESULT: PASS
 Unit/contract/security/approval tests:
 
 ```
-Ran 42 tests in 7.884s
+Ran 42 tests in 8.760s
 OK
 
 RESULT: PASS (masking evaluation targets + all unit tests green)

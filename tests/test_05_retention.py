@@ -294,6 +294,20 @@ class RetentionConsentRightsTests(unittest.TestCase):
         detok = approved_detokenize(self.client, mgr, minimal.json()["token"], "站长核验")
         self.assertEqual(detok.status_code, 200, detok.text)
         self.assertEqual(detok.json()["value"], "13888880003")
+        other = create_candidate(self.client, self.admin, "成都市", "st-002",
+                                 name="吴十", phone="13888880010", birth_ym="1995-05")
+        denied_tokenize = self.client.post(
+            "/api/v1/vault/tokenize", headers=rec,
+            json={"type": "phone", "value": "13888880011", "candidate_id": other["candidate_id"]},
+        )
+        self.assertEqual(denied_tokenize.status_code, 403)
+        self.assertEqual(denied_tokenize.json()["code"], "scope_denied")
+        missing_cand = self.client.post(
+            "/api/v1/vault/tokenize", headers=self.admin,
+            json={"type": "phone", "value": "13888880012", "candidate_id": "cand-does-not-exist"},
+        )
+        self.assertEqual(missing_cand.status_code, 404)
+        self.assertEqual(missing_cand.json()["code"], "candidate_not_found")
 
     def test_consent_cannot_overwrite_withdrawn_or_deleted_candidate(self):
         from app.db import SessionLocal
@@ -310,6 +324,11 @@ class RetentionConsentRightsTests(unittest.TestCase):
                                      json={"candidate_id": cid, "consent_version": "v2"})
         self.assertEqual(overwrite.status_code, 409)
         self.assertEqual(overwrite.json()["code"], "consent_withdrawn")
+        reuse = self.client.post("/api/v1/candidates", headers=self.admin,
+                                 json={"candidate_id": cid, "name": "新人", "phone": "13888880009",
+                                       "city": "成都市", "station_id": "st-001"})
+        self.assertEqual(reuse.status_code, 409)
+        self.assertEqual(reuse.json()["code"], "candidate_id_reused")
         missing = self.client.post("/api/v1/consent", headers=rec,
                                    json={"candidate_id": "cand-does-not-exist", "consent_version": "v2"})
         self.assertEqual(missing.status_code, 404)
@@ -327,13 +346,15 @@ class RetentionConsentRightsTests(unittest.TestCase):
 
         orphan = self.client.post("/api/v1/vault/tokenize", headers=self.admin,
                                   json={"type": "phone", "value": "13888880005", "city": "成都市",
-                                        "station_id": "st-001", "candidate_id": "cand-missing"}).json()["token"]
+                                        "station_id": "st-001"}).json()["token"]
         stale = self.client.post("/api/v1/vault/tokenize", headers=self.admin,
                                  json={"type": "phone", "value": "13888880006", "city": "成都市",
                                        "station_id": "st-001"}).json()["token"]
         now = utcnow()
         db = SessionLocal()
         try:
+            db.execute(text("UPDATE vault_tokens SET candidate_id = :c WHERE token = :t"),
+                       {"c": "cand-missing", "t": orphan})
             db.execute(text("UPDATE vault_tokens SET created_at = :c, revoked_at = :r WHERE token = :t"),
                        {"c": now - timedelta(days=100), "r": now - timedelta(days=1), "t": stale})
             db.commit()

@@ -43,6 +43,8 @@
 | 25 | Masking edge cases | `回访张三`, `我老公叫张三`, 18-digit bank vs ID, grouped card with separate trailing number, split/long-separator phones, negatives (`安排面试请准时` etc.) | correct types/values; negatives produce no detections | PASS — `test_04_masking.py` |
 | 26 | Dependency vulnerabilities / license | OSV scan of 24 installed Python packages; license inventory | 0 known vulnerabilities, 0 failures; PSF-2.0/MIT-0 disclosed in `LICENSE_EXCEPTIONS.md` | PASS |
 | 27 | Hardcoded secrets check | grep repo for keys/passwords/local paths | none; runtime generates random dev creds/JWT secret in data volume | PASS |
+| 28 | Candidate ownership / id reuse | tokenize with foreign candidate_id; tokenize with missing candidate; re-create candidate after consent withdrawal | 403 `scope_denied` / 404 `candidate_not_found` / 409 `candidate_id_reused` | PASS — `test_05_retention.py` |
+| 29 | Concurrent approval decision | two threads approve/reject same pending approval | exactly one 200, one 409; row-locked decision cannot be overwritten | PASS — `test_07_approvals.py::test_approval_single_use_under_concurrency` |
 
 ## Findings
 

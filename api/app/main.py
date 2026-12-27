@@ -627,6 +627,18 @@ def vault_tokenize(body: TokenizeBody, user: User = Depends(get_current_user), d
         append_audit(db, user.username, user.role, "vault.tokenize", resource="vault_token:new",
                      outcome="denied", detail={"denial": "scope_denied", "city": city, "station_id": station_id})
         raise HTTPException(status_code=403, detail={"code": "scope_denied", "message": "city/station is outside your data scope"})
+    if body.candidate_id:
+        cand = db.execute(select(Candidate).where(Candidate.candidate_id == body.candidate_id)).scalar_one_or_none()
+        if cand is None:
+            append_audit(db, user.username, user.role, "vault.tokenize", resource="vault_token:new",
+                         outcome="denied", detail={"denial": "candidate_not_found"})
+            raise HTTPException(status_code=404, detail={"code": "candidate_not_found", "message": "candidate not found"})
+        if not can_access_data(user, cand.city, cand.station_id):
+            append_audit(db, user.username, user.role, "vault.tokenize", resource="vault_token:new",
+                         outcome="denied", detail={"denial": "scope_denied", "candidate_city": cand.city,
+                                                   "candidate_station_id": cand.station_id})
+            raise HTTPException(status_code=403, detail={"code": "scope_denied", "message": "candidate is outside your data scope"})
+        city, station_id = cand.city, cand.station_id
     row = tokenize_value(db, body.type, body.value, city, station_id, body.candidate_id)
     masked = mask_value(body.type, body.value)
     append_audit(db, user.username, user.role, "vault.tokenize", resource=f"vault_token:{row.token}",
@@ -759,8 +771,15 @@ def create_candidate(body: CandidateCreateBody, user: User = Depends(get_current
                      outcome="denied", detail={"denial": "scope_denied", "city": body.city, "station_id": body.station_id})
         raise HTTPException(status_code=403, detail={"code": "scope_denied", "message": "city/station is outside your data scope"})
     cid = body.candidate_id or ("cand-" + uuid.uuid4().hex[:12])
-    if db.execute(select(Candidate).where(Candidate.candidate_id == cid)).scalar_one_or_none() is not None:
+    existing_cand = db.execute(select(Candidate).where(Candidate.candidate_id == cid)).scalars().first()
+    existing_consent = db.execute(select(Consent).where(Consent.candidate_id == cid)).scalars().first()
+    existing_deletion = db.execute(select(DeletionRecord).where(DeletionRecord.candidate_id == cid)).scalars().first()
+    if existing_cand is not None:
         raise HTTPException(status_code=409, detail={"code": "candidate_exists", "message": "candidate_id already exists"})
+    if existing_consent is not None or existing_deletion is not None:
+        append_audit(db, user.username, user.role, "candidate.create", resource=f"candidate:{cid}",
+                     outcome="denied", detail={"denial": "candidate_id_reused"})
+        raise HTTPException(status_code=409, detail={"code": "candidate_id_reused", "message": "candidate_id belonged to a withdrawn/deleted candidate and cannot be reused"})
     cand = create_candidate_internal(
         db, cid, body.name, body.phone, body.area or "", body.city, body.station_id, body.birth_ym,
         body.job_type, body.status, body.consent_version, body.consent_at, body.source_channel,
@@ -1023,7 +1042,9 @@ def decide_approval(approval_id: int, body: ApprovalDecisionBody,
         append_audit(db, user.username, user.role, "approval.decision", resource=f"approval:{approval_id}",
                      outcome="denied", detail={"denial": "forbidden_role"})
         raise HTTPException(status_code=403, detail={"code": "forbidden_role", "message": "only admin/operations may approve"})
-    ap = db.execute(select(ApprovalRequest).where(ApprovalRequest.id == approval_id)).scalar_one_or_none()
+    ap = db.execute(
+        select(ApprovalRequest).where(ApprovalRequest.id == approval_id).with_for_update()
+    ).scalar_one_or_none()
     if ap is None:
         raise HTTPException(status_code=404, detail={"code": "approval_not_found", "message": "approval request not found"})
     if ap.requester == user.username:

@@ -1,6 +1,6 @@
 # Dependency scan report (prebuild)
 
-- Generated (UTC): 2026-12-27T02:25:19.149384Z
+- Generated (UTC): 2026-12-27T02:39:23.614635Z
 - Python: 3.12.16
 - Inventory: installed distributions in the API container (see `docs/DEPENDENCY_SCAN.json`)
 - Vulnerability lookup: OSV API (`https://api.osv.dev/v1/query`, PyPI ecosystem)

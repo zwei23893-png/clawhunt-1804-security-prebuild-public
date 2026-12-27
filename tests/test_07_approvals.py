@@ -159,6 +159,18 @@ class ApprovalFlowTests(unittest.TestCase):
         self.assertEqual(statuses.count(200), 1, statuses)
         self.assertEqual(statuses.count(403), 4, statuses)
 
+        # concurrent approve/reject decisions on one pending request: exactly one wins
+        ap2 = request_approval(self.client, self.rec, "detokenize", tok, "并发决定")
+
+        def decide(flag):
+            resp = self.client.post(f"/api/v1/approvals/{ap2['id']}/decision", headers=self.admin,
+                                    json={"approve": flag})
+            return resp.status_code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            decision_statuses = list(pool.map(decide, [True, False]))
+        self.assertEqual(sorted(decision_statuses), [200, 409], decision_statuses)
+
 
 if __name__ == "__main__":
     unittest.main()
